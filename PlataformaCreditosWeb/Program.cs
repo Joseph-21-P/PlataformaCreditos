@@ -65,30 +65,35 @@ using (var scope = app.Services.CreateScope())
     var userManager = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
     var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
+    // La contraseña de los usuarios de demo se lee de la configuración (user-secrets o variable de entorno Seed__Password).
+    // Si no está definida, no se crean usuarios de demo.
+    var seedPassword = app.Configuration["Seed:Password"];
+    var crearUsuariosDemo = !string.IsNullOrWhiteSpace(seedPassword);
+
     // 1. Crear rol Analista
     if (!await roleManager.RoleExistsAsync("Analista"))
         await roleManager.CreateAsync(new IdentityRole("Analista"));
 
 
-    if (await userManager.FindByEmailAsync("analista@banco.com") == null)
+    if (crearUsuariosDemo && await userManager.FindByEmailAsync("analista@banco.com") == null)
     {
         var analista = new IdentityUser { UserName = "analista@banco.com", Email = "analista@banco.com", EmailConfirmed = true };
-        await userManager.CreateAsync(analista, "Password123!");
+        await userManager.CreateAsync(analista, seedPassword!);
         await userManager.AddToRoleAsync(analista, "Analista");
     }
 
 
-    if (!dbContext.Clientes.Any())
+    if (crearUsuariosDemo && !dbContext.Clientes.Any())
     {
 
         var c1User = new IdentityUser { UserName = "cliente1@banco.com", Email = "cliente1@banco.com", EmailConfirmed = true };
-        await userManager.CreateAsync(c1User, "Password123!");
+        await userManager.CreateAsync(c1User, seedPassword!);
         var cliente1 = new Cliente { UsuarioId = c1User.Id, IngresosMensuales = 2000, Activo = true };
         dbContext.Clientes.Add(cliente1);
 
 
         var c2User = new IdentityUser { UserName = "cliente2@banco.com", Email = "cliente2@banco.com", EmailConfirmed = true };
-        await userManager.CreateAsync(c2User, "Password123!");
+        await userManager.CreateAsync(c2User, seedPassword!);
         var cliente2 = new Cliente { UsuarioId = c2User.Id, IngresosMensuales = 5000, Activo = true };
         dbContext.Clientes.Add(cliente2);
 
