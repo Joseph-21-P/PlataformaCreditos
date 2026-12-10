@@ -1,4 +1,4 @@
-# Plataforma de Créditos - Evaluación Parcial
+# Plataforma de Evaluación de Créditos
 
 Sistema web interno para la gestión y evaluación de solicitudes de crédito.
 
